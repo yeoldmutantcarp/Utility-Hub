@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="OmniConvert is a free, private, browser-based converter for files, text, data, units, dates, numbers, colours and images.">
+<title>OmniConvert — Universal Conversion Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#080d19;--panel:#111a2c;--panel2:#16233a;--panel3:#1d2d49;--line:#2a3c5b;--text:#eff5ff;--muted:#a1b2cd;--muted2:#7285a5;--blue:#8eacff;--cyan:#58e0cb;--violet:#b39bff;--pink:#ff9ed0;--green:#7fe0aa;--red:#ff8494;--shadow:0 24px 70px #0008;--radius:19px}
+*{box-sizing:border-box}
+html{min-width:320px;scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% -8%,#354b8466,transparent 38%),radial-gradient(ellipse at 95% 8%,#126d7250,transparent 32%),var(--bg);color:var(--text);font:14px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+a{color:var(--blue)}
+.topbar{max-width:1540px;margin:auto;padding:24px 30px 15px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:13px;min-width:0}
+.brandmark{height:47px;width:47px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(145deg,#6a8cff,#9e72ec 58%,#45d9bd);box-shadow:0 12px 32px #718dff55;font-size:28px;font-weight:900;color:#fff}
+.brand h1{font-size:21px;line-height:1.1;letter-spacing:-.8px;margin:0}
+.brand p{margin:5px 0 0;color:var(--muted);font-size:11px;letter-spacing:.7px;text-transform:uppercase}
+.top-actions{display:flex;align-items:center;gap:9px}
+.pill{border:1px solid #276c66;background:#10302f;color:#8ef2dc;border-radius:99px;padding:7px 11px;font-size:11px;font-weight:800;letter-spacing:.3px;white-space:nowrap}
+.iconbtn,.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:12px;padding:10px 13px;transition:.18s}
+.iconbtn{width:40px;height:40px;display:grid;place-items:center;font-size:17px}
+.iconbtn:hover,.btn:hover{border-color:#6783bb;background:#203452;transform:translateY(-1px)}
+.btn.primary{border:0;background:linear-gradient(120deg,#668bff,#8b71ed);box-shadow:0 9px 24px #6488fc35;color:white;font-weight:800}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.ghost{background:transparent}
+.btn.small{padding:7px 10px;font-size:12px}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.app{max-width:1540px;margin:auto;padding:8px 30px 50px;display:grid;grid-template-columns:248px minmax(0,1fr);gap:23px}
+.sidebar{position:sticky;top:12px;align-self:start;background:#0f1929d9;border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);max-height:calc(100vh - 24px);overflow:auto}
+.searchbox{position:relative;margin-bottom:16px}
+.searchbox input{width:100%;background:#091321;border:1px solid var(--line);border-radius:12px;color:var(--text);padding:11px 12px 11px 37px}
+.searchbox span{position:absolute;left:12px;top:9px;color:var(--muted2);font-size:16px}
+.navtitle{font-size:10px;font-weight:900;letter-spacing:1.3px;color:var(--muted2);text-transform:uppercase;padding:14px 9px 7px}
+.navitem{width:100%;display:flex;align-items:center;gap:11px;border:0;background:transparent;color:var(--muted);padding:10px 11px;border-radius:11px;text-align:left;font-weight:650}
+.navitem .ico{width:22px;text-align:center;font-size:16px}
+.navitem:hover{background:#1a2a43;color:white}
+.navitem.active{background:linear-gradient(100deg,#314b7c,#29385d);color:white;box-shadow:inset 0 0 0 1px #728eea55}
+.navitem .count{margin-left:auto;color:#93a8cb;font-size:11px}
+.side-note{margin-top:18px;padding:13px;border:1px solid #235e5b;background:linear-gradient(140deg,#102b30,#122337);border-radius:14px;color:#b7d9dc;font-size:11px}
+.side-note b{display:block;color:#8cf0d8;margin-bottom:4px}
+.content{min-width:0}
+.hero{position:relative;overflow:hidden;padding:28px 30px;margin:0 0 20px;border:1px solid #33496a;border-radius:22px;background:linear-gradient(115deg,#172944ed,#17223bfa 52%,#163b45e8);box-shadow:var(--shadow)}
+.hero:after{content:"⇄";position:absolute;right:43px;top:5px;font-size:154px;line-height:1;color:#a6c6ff0d;font-weight:900;transform:rotate(-18deg);pointer-events:none}
+.eyebrow{font-size:10px;font-weight:900;letter-spacing:1.5px;color:#83eedb;text-transform:uppercase}
+.hero h2{font-size:clamp(26px,3.2vw,39px);letter-spacing:-1.5px;line-height:1.08;margin:10px 0 8px;max-width:720px}
+.hero p{color:#b3c4dd;max-width:690px;margin:0 0 17px}
+.hero-actions{display:flex;gap:9px;flex-wrap:wrap;position:relative;z-index:1}
+.stats{display:flex;gap:18px;flex-wrap:wrap;margin-top:19px;color:#a6bad8;font-size:11px}
+.stats b{color:white;font-size:15px;margin-right:4px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:20px 2px 12px}
+.section-head h3{font-size:17px;letter-spacing:-.3px;margin:0}
+.section-head p{font-size:11px;color:var(--muted);margin:3px 0 0}
+.toolgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.toolcard{min-width:0;position:relative;text-align:left;display:block;background:linear-gradient(145deg,#15233a,#101a2c);border:1px solid var(--line);border-radius:16px;padding:16px;color:var(--text);min-height:143px;transition:.2s}
+.toolcard:hover{transform:translateY(-3px);border-color:#718ee0;box-shadow:0 15px 35px #0005}
+.toolcard .toolico{width:37px;height:37px;display:grid;place-items:center;background:#293c61;border-radius:12px;font-size:18px;margin-bottom:12px}
+.toolcard h4{margin:0 0 4px;font-size:13px;letter-spacing:-.1px}
+.toolcard p{color:var(--muted);font-size:11px;line-height:1.45;margin:0;max-width:260px}
+.toolcard .tag{position:absolute;right:12px;top:13px;color:#92aed9;font-size:9px;font-weight:850;letter-spacing:.7px;text-transform:uppercase}
+.workspace{display:none;margin:0 0 20px;border:1px solid #506995;background:linear-gradient(145deg,#142440,#101b2e);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+.workspace.open{display:block;animation:rise .24s ease}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.workhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 20px;border-bottom:1px solid var(--line);background:#192b48}
+.worktitle{display:flex;align-items:center;gap:11px}
+.worktitle .toolico{width:39px;height:39px;border-radius:12px;background:#2b426b;display:grid;place-items:center;font-size:18px}
+.worktitle h3{font-size:16px;margin:0}
+.worktitle p{font-size:10px;color:var(--muted);margin:2px 0 0}
+.workbody{padding:20px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field.full{grid-column:1/-1}
+.field label{color:#b6c7e1;font-size:11px;font-weight:800;letter-spacing:.2px}
+.field input,.field select,.field textarea{width:100%;background:#091524;border:1px solid #334968;color:var(--text);border-radius:11px;padding:11px 12px;min-width:0}
+.field textarea{min-height:125px;resize:vertical;line-height:1.5}
+.field small{color:var(--muted2);font-size:10px}
+.field input[type="file"]{padding:9px}
+.field input[type="color"]{padding:4px;height:44px}
+.actionrow{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:16px}
+.result{margin-top:17px;border:1px solid #2b4866;background:#0a1725;border-radius:13px;overflow:hidden;display:none}
+.result.show{display:block}
+.resulthead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-bottom:1px solid #253d59;color:#8edecf;font-size:10px;font-weight:900;letter-spacing:.8px;text-transform:uppercase}
+.result pre,.result .resulttext{padding:14px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:#d5e3f7;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;max-height:360px;overflow:auto}
+.result img{display:block;max-width:100%;max-height:390px;margin:14px auto;border-radius:9px}
+.resulttable{padding:12px;overflow:auto}
+.resulttable table{border-collapse:collapse;width:100%;font-size:11px}
+.resulttable td,.resulttable th{border-bottom:1px solid #29405e;padding:8px;text-align:left}
+.message{display:none;padding:10px 12px;border-radius:10px;margin-top:12px;font-size:11px}
+.message.show{display:block}
+.message.error{background:#3b1b2b;border:1px solid #8e435a;color:#ffb0c0}
+.message.success{background:#12362f;border:1px solid #317b69;color:#a5f3d8}
+.dropzone{border:1px dashed #5575aa;border-radius:14px;padding:25px;text-align:center;background:#0b1a2b;color:#b6c8e3;transition:.2s}
+.dropzone.drag{border-color:var(--cyan);background:#123338}
+.dropzone strong{display:block;color:white;font-size:13px;margin-bottom:5px}
+.dropzone span{font-size:11px}
+.filelist{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.filechip{border:1px solid #304663;background:#182944;padding:6px 9px;border-radius:9px;font-size:10px;color:#c4d6f0}
+.empty{border:1px dashed #2f4668;padding:25px;border-radius:15px;color:var(--muted);text-align:center;font-size:12px}
+.footer{margin-top:24px;padding:17px 5px;border-top:1px solid #263650;color:var(--muted2);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:10px}
+.toast{position:fixed;bottom:20px;right:20px;z-index:20;background:#183b3b;border:1px solid #3a9481;color:#d0fff2;padding:11px 15px;border-radius:12px;box-shadow:var(--shadow);opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none;font-size:12px}
+.toast.show{opacity:1;transform:none}
+.hidden{display:none!important}
+kbd{font:10px ui-monospace,monospace;border:1px solid #455a79;border-radius:5px;padding:2px 5px;color:#c6d9fa}
+@media(max-width:1100px){.toolgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.app{grid-template-columns:220px minmax(0,1fr);gap:15px}}
+@media(max-width:760px){.topbar{padding:17px 15px}.app{display:block;padding:5px 15px 35px}.sidebar{position:static;max-height:none;margin-bottom:14px}.sidebar nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.navtitle{grid-column:1/-1}.side-note{display:none}.hero{padding:22px 20px}.hero:after{right:5px;font-size:105px}.toolgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace{margin-top:15px}.workbody{padding:14px}}
+@media(max-width:480px){.pill{display:none}.toolgrid{grid-template-columns:1fr}.toolcard{min-height:120px}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.top-actions .btn{padding:8px 9px}.hero h2{font-size:27px}}
+
+body.light{background:#eaf0fa;color:#17243d}
+body.light .sidebar{background:#fff;color:#17243d;border-color:#cbd6e6}
+body.light .searchbox input,body.light .field input,body.light .field select,body.light .field textarea{background:#f5f8fc;color:#17243d;border-color:#cbd6e6}
+body.light .navitem{color:#50617b}
+body.light .navitem.active{color:#fff}
+body.light .toolcard{background:linear-gradient(145deg,#fff,#f3f6fc);color:#17243d;border-color:#d2dceb}
+body.light .toolcard p,body.light .section-head p,body.light .worktitle p{color:#63728c}
+body.light .workspace{background:#f5f8fc;border-color:#c4d0e1}
+body.light .workhead{background:#e6edf8;border-color:#cad5e5}
+body.light .worktitle h3,body.light .section-head h3{color:#17243d}
+body.light .result{background:#fff;border-color:#cad7e7}
+body.light .result pre,body.light .result .resulttext{color:#263750}
+body.light .resulthead{border-color:#d5deea}
+body.light .footer{border-color:#d1dbea;color:#63728c}
+body.light .btn,body.light .iconbtn{background:#fff;color:#243550;border-color:#cbd6e6}
+body.light .btn.primary{background:linear-gradient(120deg,#668bff,#8b71ed);color:#fff}
+body.light .dropzone{background:#f1f6fd;color:#566985}
+body.light .dropzone strong{color:#17243d}
+body.light .filechip{background:#edf3fb;color:#344864;border-color:#cbd8e8}
+body.light .message.success{background:#e1f7ef;color:#17624b}
+body.light .message.error{background:#fff0f2;color:#8c2e42}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brandmark">∞</div><div><h1>OmniConvert</h1><p>Universal conversion studio</p></div></div>
+  <div class="top-actions"><span class="pill">● LOCAL PROCESSING</span><button class="btn ghost small" id="historyBtn" type="button">↺ Recent</button><button class="iconbtn" id="themeBtn" type="button" title="Toggle colour theme">☼</button></div>
+</header>
+<div class="app">
+<aside class="sidebar">
+  <div class="searchbox"><span>⌕</span><input id="search" type="search" placeholder="Search converters… ( / )" autocomplete="off"></div>
+  <div class="navtitle">Workspace</div>
+  <nav id="nav">
+    <button class="navitem active" data-category="All"><span class="ico">⌂</span>All converters<span class="count" id="allCount"></span></button>
+    <button class="navitem" data-category="Files"><span class="ico">▧</span>Files & media</button>
+    <button class="navitem" data-category="Text"><span class="ico">¶</span>Text & data</button>
+    <button class="navitem" data-category="Units"><span class="ico">⇄</span>Units & science</button>
+    <button class="navitem" data-category="Numbers"><span class="ico">𝑥</span>Numbers & maths</button>
+    <button class="navitem" data-category="Date"><span class="ico">◷</span>Date & time</button>
+    <button class="navitem" data-category="Colour"><span class="ico">◉</span>Colour studio</button>
+    <button class="navitem" data-category="Saved"><span class="ico">☆</span>Favourites<span class="count" id="savedCount"></span></button>
+  </nav>
+  <div class="side-note"><b>🔒 Your files stay yours</b>Conversions run in this browser. Files are not sent to a conversion server. Browser capabilities vary by format.</div>
+</aside>
+<main class="content">
+  <section class="hero">
+    <div class="eyebrow">One studio · many formats</div>
+    <h2>Convert almost anything.<br>Keep everything simple.</h2>
+    <p>A practical conversion workspace for files, images, text, data, numbers, colours, measurements and time — with local processing and no account required.</p>
+    <div class="hero-actions"><button class="btn primary" id="openFiles" type="button">＋ Convert files</button><button class="btn" id="randomTool" type="button">✦ Surprise me</button></div>
+    <div class="stats"><span><b id="toolTotal">0</b> conversion tools</span><span><b>0 uploads</b> to a server</span><span><b>Free</b> to use</span></div>
+  </section>
+  <section class="workspace" id="workspace">
+    <div class="workhead"><div class="worktitle"><div class="toolico" id="workIcon">⇄</div><div><h3 id="workName">Converter</h3><p id="workDescription">Choose your input and output.</p></div></div><div style="display:flex;gap:7px"><button class="btn small ghost" id="favBtn" type="button" title="Add to favourites">☆ Save</button><button class="iconbtn" id="closeWork" type="button" aria-label="Close">×</button></div></div>
+    <div class="workbody"><div id="toolFields"></div><div class="message" id="message"></div><div class="result" id="result"><div class="resulthead"><span id="resultLabel">Result</span><button class="btn small" id="copyResult" type="button">Copy</button></div><div id="resultBody"></div></div></div>
+  </section>
+  <div class="section-head"><div><h3 id="sectionTitle">Explore converters</h3><p id="sectionSub">Pick a tool to open its conversion workspace.</p></div><span style="font-size:10px;color:var(--muted2)" id="visibleCount"></span></div>
+  <div class="toolgrid" id="toolGrid"></div>
+  <div class="footer"><span>OmniConvert · Browser-first conversion studio</span><span>Files remain on your device · Some specialised formats are not supported by web browsers</span></div>
+</main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(function(){
+"use strict";
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const enc = new TextEncoder();
+const dec = new TextDecoder();
+const safe = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => Number.isFinite(n) ? Number(n.toPrecision(12)).toLocaleString(undefined,{maximumFractionDigits:10}) : "—";
+const state = {category:"All",query:"",active:null,favourites:JSON.parse(localStorage.getItem("omni:favs")||"[]"),history:JSON.parse(localStorage.getItem("omni:history")||"[]"),files:[],resultText:"",resultUrl:"",resultName:"",resultKind:"text"};
+const tools = [
+{id:"image",name:"Image format converter",category:"Files",icon:"🖼️",tag:"Popular",desc:"Convert PNG, JPEG, WebP and other image formats the browser can decode.",hint:"Convert and resize images locally."},
+{id:"image-resize",name:"Batch image resizer",category:"Files",icon:"📐",tag:"Batch",desc:"Resize one or multiple images by exact dimensions or percentage.",hint:"Keep proportions, set output format and quality."},
+{id:"text-file",name:"Text to file",category:"Files",icon:"📄",desc:"Turn text into TXT, HTML, Markdown, JSON, XML or CSV files.",hint:"Create a downloadable file from text."},
+{id:"pdf",name:"Text to PDF",category:"Files",icon:"📕",desc:"Create a simple searchable PDF from text without uploading it.",hint:"Generate a lightweight PDF document."},
+{id:"gzip",name:"GZIP compressor",category:"Files",desc:"Compress or decompress text and files with browser streams.",icon:"🗜️",hint:"Requires Compression Streams support."},
+{id:"zip",name:"ZIP archive studio",category:"Files",icon:"🗃️",desc:"Create basic ZIP archives and extract stored ZIP entries.",hint:"Store-mode ZIP support is built in; compressed entries may be unsupported."},
+{id:"case",name:"Text case converter",category:"Text",icon:"Aa",tag:"Popular",desc:"Switch between upper, lower, title, sentence, camel and snake case.",hint:"Transform text without changing its meaning."},
+{id:"json",name:"JSON formatter & validator",category:"Text",icon:"{ }",desc:"Validate, pretty-print, minify and sort JSON objects.",hint:"Find malformed JSON and clean up large structures."},
+{id:"csv",name:"CSV ⇄ JSON converter",category:"Text",icon:"▤",desc:"Convert CSV rows to JSON and JSON arrays back to CSV.",hint:"Supports quoted fields, commas and escaped quotes."},
+{id:"xml",name:"XML ⇄ JSON converter",category:"Text",icon:"〈〉",desc:"Parse XML into a JSON-like structure or generate XML from JSON.",hint:"Uses the browser XML parser."},
+{id:"url",name:"URL & Base64 encoder",category:"Text",icon:"🔗",desc:"Encode and decode URL components, Base64 and HTML entities.",hint:"UTF-8 safe Base64 conversion."},
+{id:"markdown",name:"Markdown ⇄ HTML",category:"Text",icon:"ＭＤ",desc:"Convert basic Markdown to HTML or extract readable text from HTML.",hint:"A lightweight Markdown renderer for common syntax."},
+{id:"jwt",name:"JWT payload decoder",category:"Text",icon:"🎟️",desc:"Decode a JWT header and payload for inspection (not verification).",hint:"Decoded tokens are untrusted until verified."},
+{id:"morse",name:"Morse code converter",category:"Text",icon:"·−",desc:"Translate letters and numbers to Morse code and back.",hint:"International Morse alphabet."},
+{id:"units",name:"Universal unit converter",category:"Units",icon:"⇄",tag:"Popular",desc:"Convert length, area, volume, mass, speed, data, pressure and more.",hint:"A wide catalogue of common measurement units."},
+{id:"temperature",name:"Temperature converter",category:"Units",icon:"🌡️",desc:"Convert Celsius, Fahrenheit, Kelvin and Rankine.",hint:"Uses absolute temperature formulas."},
+{id:"cooking",name:"Cooking measurement converter",category:"Units",icon:"🥄",desc:"Convert common kitchen volumes and weights.",hint:"US customary cups and spoons plus metric units."},
+{id:"number",name:"Number base converter",category:"Numbers",icon:"101",desc:"Convert decimal, binary, octal, hexadecimal and base-36 values.",hint:"Supports large integers without floating-point rounding."},
+{id:"roman",name:"Roman numeral converter",category:"Numbers",icon:"Ⅻ",desc:"Convert whole numbers to Roman numerals and back.",hint:"Standard subtractive notation from 1 to 3999."},
+{id:"percent",name:"Percentage calculator",category:"Numbers",icon:"％",desc:"Calculate a percentage, a percentage change or a value after discount.",hint:"Three common percentage operations."},
+{id:"color",name:"Colour format converter",category:"Colour",icon:"🎨",tag:"Popular",desc:"Convert HEX, RGB, HSL and CMYK colour values.",hint:"Includes a live colour preview and CSS output."},
+{id:"date",name:"Unix timestamp converter",category:"Date",icon:"◷",desc:"Convert Unix seconds or milliseconds to readable dates and ISO.",hint:"Uses your browser's local timezone."},
+{id:"timezone",name:"Time zone converter",category:"Date",icon:"🌍",desc:"Compare a date and time across common IANA time zones.",hint:"Daylight-saving rules are supplied by browser locale data."},
+{id:"duration",name:"Duration converter",category:"Date",icon:"⏱️",desc:"Convert seconds, minutes, hours, days and weeks.",hint:"Enter a quantity and choose the target unit."},
+{id:"hash",name:"File & text hash generator",category:"Text",icon:"#️⃣",desc:"Generate SHA-256, SHA-384 or SHA-512 digests locally.",hint:"Uses the browser Web Crypto API."},
+{id:"regex",name:"Regular expression tester",category:"Text",icon:".*",desc:"Test a pattern, flags and matches against sample text.",hint:"Uses JavaScript regular-expression syntax."},
+{id:"datauri",name:"Data URI converter",category:"Text",icon:"🧩",desc:"Convert a file to a Data URI or decode a Data URI to a file.",hint:"Useful for embedding small assets in HTML and CSS."},
+{id:"wordcount",name:"Text analyser",category:"Text",icon:"≡",desc:"Count words, characters, lines, sentences and reading time.",hint:"Quick writing statistics."},
+{id:"htmltext",name:"HTML to plain text",category:"Text",icon:"</>",desc:"Strip markup, decode entities and keep readable spacing.",hint:"Paste HTML and extract its text."}
+];
+const units = {
+Length:{metre:1,kilometre:1000,centimetre:.01,millimetre:.001,micrometre:1e-6,nanometre:1e-9,mile:1609.344,yard:.9144,foot:.3048,inch:.0254,nautical_mile:1852},
+Area:{square_metre:1,square_kilometre:1e6,square_centimetre:.0001,square_millimetre:.000001,hectare:10000,acre:4046.8564224,square_mile:2589988.110336,square_yard:.83612736,square_foot:.09290304,square_inch:.00064516},
+Volume:{litre:1,millilitre:.001,cubic_metre:1000,cubic_centimetre:.001,US_gallon:3.785411784,imperial_gallon:4.54609,US_quart:.946352946,US_pint:.473176473,US_cup:.2365882365,US_tablespoon:.0147867648,US_teaspoon:.0049289216},
+Mass:{kilogram:1,gram:.001,milligram:.000001,microgram:.000000001,tonne:1000,pound:.45359237,ounce:.028349523125,stone:6.35029318,US_short_ton:907.18474,carat:.0002},
+Speed:{metre_per_second:1,kilometre_per_hour:1/3.6,mile_per_hour:.44704,foot_per_second:.3048,knot:.5144444444},
+Time:{second:1,millisecond:.001,microsecond:.000001,nanosecond:.000000001,minute:60,hour:3600,day:86400,week:604800},
+Data:{bit:1,byte:8,kilobit:1000,megabit:1e6,gigabit:1e9,kilobyte:8000,megabyte:8e6,gigabyte:8e9,terabyte:8e12,kibibyte:8192,mebibyte:8388608,gibibyte:8589934592,tebibyte:8796093022208},
+Pressure:{pascal:1,kilopascal:1000,megapascal:1e6,bar:100000,standard_atmosphere:101325,psi:6894.757293,mmHg:133.322387},
+Energy:{joule:1,kilojoule:1000,calorie:4.184,kilocalorie:4184,watt_hour:3600,kilowatt_hour:3600000,electronvolt:1.602176634e-19,foot_pound:1.355817948},
+Power:{watt:1,kilowatt:1000,megawatt:1e6,metric_horsepower:735.49875,mechanical_horsepower:745.699872},
+Frequency:{hertz:1,kilohertz:1000,megahertz:1e6,gigahertz:1e9},
+Angle:{degree:Math.PI/180,radian:1,gradian:Math.PI/200,turn:Math.PI*2,arcminute:Math.PI/10800,arcsecond:Math.PI/648000}
+};
+const temperature = {
+Celsius:{toK:v=>v+273.15,fromK:v=>v-273.15},
+Fahrenheit:{toK:v=>(v-32)*5/9+273.15,fromK:v=>(v-273.15)*9/5+32},
+Kelvin:{toK:v=>v,fromK:v=>v},
+Rankine:{toK:v=>v*5/9,fromK:v=>v*9/5}
+};
+function displayUnit(s){return s.replaceAll("_"," ").replace(/\bper\b/g,"/");}
+function toast(s){const el=$("#toast");el.textContent=s;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2300);}
+function showMessage(s,type){const m=$("#message");m.className="message show "+(type||"success");m.textContent=s;}
+function clearMessage(){$("#message").className="message";$("#message").textContent="";}
+function setResult(label,html,text,kind){$("#result").classList.add("show");$("#resultLabel").textContent=label;$("#resultBody").innerHTML=html;state.resultText=text||"";state.resultKind=kind||"text";}
+function setTextResult(label,text){setResult(label,"<pre>"+safe(text)+"</pre>",text,"text");}
+function addDownload(blob,name,label){const url=URL.createObjectURL(blob);if(state.resultUrl)URL.revokeObjectURL(state.resultUrl);state.resultUrl=url;state.resultName=name;setResult(label,'<div class="resulttext">Ready: <b>'+safe(name)+'</b><br><a href="'+url+'" download="'+safe(name)+'">Download file ↓</a></div>',"Download "+name,"download");}
+function inputField(label,id,value,type){return '<div class="field"><label for="'+id+'">'+label+'</label><input id="'+id+'" type="'+(type||"text")+'" value="'+safe(value??"")+'"></div>';}
+function selectField(label,id,items,selected){return '<div class="field"><label for="'+id+'">'+label+'</label><select id="'+id+'">'+items.map(v=>'<option value="'+safe(v)+'" '+(v===selected?"selected":"")+'>'+safe(v)+'</option>').join("")+'</select></div>';}
+function textArea(label,id,value,placeholder){return '<div class="field full"><label for="'+id+'">'+label+'</label><textarea id="'+id+'" placeholder="'+safe(placeholder||"Enter text…")+'">'+safe(value||"")+'</textarea></div>';}
+function action(label,id,primary){return '<button class="btn '+(primary?"primary":"")+'" type="button" id="'+id+'">'+label+'</button>';}
+function renderTool(t){
+  $("#workspace").classList.add("open");$("#workIcon").textContent=t.icon;$("#workName").textContent=t.name;$("#workDescription").textContent=t.hint||t.desc;$("#favBtn").textContent=state.favourites.includes(t.id)?"★ Saved":"☆ Save";$("#favBtn").dataset.id=t.id;
+  clearMessage();$("#result").classList.remove("show");state.resultText="";if(state.resultUrl)URL.revokeObjectURL(state.resultUrl);state.resultUrl="";
+  let h="";
+  switch(t.id){
+    case"units":h=selectField("Measurement group","uGroup",Object.keys(units),"Length")+inputField("Value","uValue","1","number")+selectField("From","uFrom",Object.keys(units.Length),"metre")+selectField("To","uTo",Object.keys(units.Length),"kilometre")+action("Convert ⇄","run",true);break;
+    case"temperature":h=inputField("Value","tValue","20","number")+selectField("From","tFrom",Object.keys(temperature),"Celsius")+selectField("To","tTo",Object.keys(temperature),"Fahrenheit")+action("Convert temperature","run",true);break;
+    case"cooking":h=inputField("Amount","cValue","1","number")+selectField("From","cFrom",["US_cup","US_tablespoon","US_teaspoon","millilitre","litre","US_fluid_ounce","US_pint","US_quart"],"US_cup")+selectField("To","cTo",["US_cup","US_tablespoon","US_teaspoon","millilitre","litre","US_fluid_ounce","US_pint","US_quart"],"millilitre")+action("Convert kitchen measurement","run",true);break;
+    case"case":h=textArea("Input text","caseIn","","Paste or type text here…")+selectField("Output style","caseMode",["UPPERCASE","lowercase","Title Case","Sentence case","camelCase","PascalCase","snake_case","kebab-case","CONSTANT_CASE","Invert Case"],"Title Case")+action("Convert text","run",true);break;
+    case"json":h=textArea("JSON input","jsonIn",'{"hello":"world","items":[1,2,3]}',"Paste JSON…")+selectField("Action","jsonMode",["Pretty print","Minify","Sort keys","Validate only"],"Pretty print")+action("Process JSON","run",true);break;
+    case"csv":h=textArea("Input data","csvIn",'name,score,city\nAda,98,London\nLinus,95,Helsinki',"Paste CSV or a JSON array…")+selectField("Convert","csvMode",["CSV → JSON","JSON → CSV"],"CSV → JSON")+inputField("Delimiter (CSV input)","csvDelimiter",",")+action("Convert data","run",true);break;
+    case"xml":h=textArea("XML or JSON input","xmlIn",'<?xml version="1.0"?><person><name>Ada</name><age>36</age></person>',"Paste XML or JSON…")+selectField("Convert","xmlMode",["XML → JSON","JSON → XML"],"XML → JSON")+action("Convert structure","run",true);break;
+    case"url":h=textArea("Input","urlIn","Hello, world! 🌍","Paste text…")+selectField("Operation","urlMode",["URL encode","URL decode","Base64 encode","Base64 decode","HTML entity encode","HTML entity decode"],"URL encode")+action("Convert text","run",true);break;
+    case"markdown":h=textArea("Input","mdIn","# Hello world\n\nThis is **bold** and *italic*.\n\n- One\n- Two","Paste Markdown or HTML…")+selectField("Operation","mdMode",["Markdown → HTML","HTML → plain text"],"Markdown → HTML")+action("Convert markup","run",true);break;
+    case"jwt":h=textArea("JWT token","jwtIn","","Paste a JWT (three dot-separated sections)…")+action("Decode header & payload","run",true);break;
+    case"morse":h=textArea("Input","morseIn","SOS HELP 123","Text or Morse code…")+selectField("Direction","morseMode",["Text → Morse","Morse → Text"],"Text → Morse")+action("Translate","run",true);break;
+    case"number":h=inputField("Number","nValue","255")+selectField("Input base","nFrom",["2","8","10","16","36"],"10")+selectField("Output base","nTo",["2","8","10","16","36"],"16")+action("Convert base","run",true);break;
+    case"roman":h=inputField("Value","romanIn","2026")+selectField("Direction","romanMode",["Number → Roman","Roman → Number"],"Number → Roman")+action("Convert numeral","run",true);break;
+    case"percent":h=selectField("Calculation","pMode",["What is X% of Y?","X is what percent of Y?","Percentage change from X to Y","Apply discount to a price"],"What is X% of Y?")+inputField("X / percentage / original","pX","15","number")+inputField("Y / new value / discount base","pY","240","number")+action("Calculate","run",true);break;
+    case"color":h=inputField("Colour value (HEX, rgb(), hsl())","cInput","#6B8CFF")+inputField("HEX","cHex","#6B8CFF")+inputField("RGB","cRgb","107, 140, 255")+inputField("HSL","cHsl","227, 100%, 71%")+inputField("CMYK","cCmyk","58%, 45%, 0%, 0%")+action("Convert colour","run",true)+'<div class="field full"><label>Live preview</label><div id="colorPreview" style="height:70px;border-radius:12px;background:#6b8cff;border:1px solid #6683ae"></div></div>';break;
+    case"date":h=inputField("Timestamp (seconds or milliseconds)","dValue",String(Math.floor(Date.now()/1000)))+selectField("Interpret as","dMode",["Auto detect","Seconds","Milliseconds"],"Auto detect")+action("Convert timestamp","run",true);break;
+    case"timezone":h=inputField("Date and time in the source zone","zDate",new Date().toISOString().slice(0,16),"datetime-local")+selectField("From time zone","zFrom",commonZones,"Pacific/Auckland")+selectField("To time zone","zTo",commonZones,"America/New_York")+action("Convert time","run",true);break;
+    case"duration":h=inputField("Value","duValue","90","number")+selectField("From","duFrom",["milliseconds","seconds","minutes","hours","days","weeks"],"minutes")+selectField("To","duTo",["milliseconds","seconds","minutes","hours","days","weeks"],"seconds")+action("Convert duration","run",true);break;
+    case"hash":h=selectField("Algorithm","hashMode",["SHA-256","SHA-384","SHA-512"],"SHA-256")+textArea("Text to hash","hashIn","","Or upload a file below…")+'<div class="field full"><label for="hashFile">Optional file</label><input id="hashFile" type="file"></div>'+action("Generate hash","run",true);break;
+    case"regex":h=inputField("Regular expression","rePattern","\\b\\w{4}\\b")+inputField("Flags","reFlags","gi")+textArea("Test text","reText","Four words here, and more words to test.","Paste text to test…")+action("Find matches","run",true);break;
+    case"datauri":h='<div class="field full"><label for="dataFile">File → Data URI</label><input id="dataFile" type="file"></div>'+action("Encode selected file","encodeFile",true)+textArea("Data URI → file","dataInput","","Paste a data:image/png;base64,… URI")+inputField("Download filename","dataName","decoded-file")+action("Decode Data URI","decodeData");break;
+    case"wordcount":h=textArea("Text to analyse","wcIn","","Type or paste text…")+action("Analyse text","run",true);break;
+    case"htmltext":h=textArea("HTML input","htIn","<h1>Hello</h1><p>Convert <b>HTML</b> to readable text.</p>","Paste HTML…")+action("Extract text","run",true);break;
+    case"text-file":h=textArea("Content","tfIn","Hello from OmniConvert!\nEdit this content before exporting.","Type the content you want to save…")+selectField("File format","tfType",["txt","html","md","json","xml","csv","css","js"],"txt")+inputField("Filename (without extension)","tfName","converted-file")+action("Create file ↓","run",true);break;
+    case"pdf":h=textArea("Document text","pdfIn","OmniConvert\n\nA simple PDF created in your browser.\n\nYou can add more lines here.","Type the text for your PDF…")+inputField("Document title","pdfTitle","Converted document")+action("Create PDF ↓","run",true);break;
+    case"gzip":h='<div class="field full"><label for="gzFile">Choose a file</label><input id="gzFile" type="file"></div>'+selectField("Action","gzMode",["Compress → .gz","Decompress .gz"],"Compress → .gz")+action("Process file","run",true);break;
+    case"zip":h='<div class="field full"><label for="zipFiles">Files to include (multi-select)</label><input id="zipFiles" type="file" multiple></div>'+action("Create ZIP archive ↓","zipCreate",true)+'<div class="field full"><label for="unzipFile">Or extract a ZIP made with store mode</label><input id="unzipFile" type="file" accept=".zip"></div>'+action("Extract ZIP contents","zipExtract");break;
+    case"image":case"image-resize":h='<div class="field full"><label for="imgFiles">Choose image(s)</label><input id="imgFiles" type="file" accept="image/*" multiple></div><div class="field full"><div class="dropzone" id="imageDrop"><strong>Drop images here</strong><span>Or use the file picker above. Images are handled on your device.</span></div><div class="filelist" id="imageList"></div></div>'+inputField("Width (px, blank = original)","imgWidth","")+inputField("Height (px, blank = original)","imgHeight","")+selectField("Output format","imgFormat",["image/png","image/jpeg","image/webp"],"image/png")+inputField("Quality (1–100, JPEG/WebP)","imgQuality","90","number")+selectField("Fit mode","imgFit",["Contain (preserve all)","Stretch to exact size","Cover (crop to fill)"],"Contain (preserve all)")+action("Convert images ↓","run",true);break;
+    default:h='<div class="empty">This converter is not available yet.</div>';
+  }
+  $("#toolFields").innerHTML='<div class="fields">'+h+'</div>';
+  $("#workspace").scrollIntoView({behavior:"smooth",block:"start"});
+  if(t.id==="units")$("#uGroup").addEventListener("change",updateUnitOptions);
+  if(t.id==="image"||t.id==="image-resize"){state.files=[];setupImageInput();}
+}
+const commonZones=["Pacific/Auckland","Australia/Sydney","Asia/Tokyo","Asia/Singapore","Asia/Kolkata","Europe/London","Europe/Paris","Europe/Berlin","Africa/Johannesburg","America/New_York","America/Chicago","America/Denver","America/Los_Angeles","America/Toronto","UTC"];
+function updateUnitOptions(){const group=$("#uGroup").value;const opts=Object.keys(units[group]);$("#uFrom").innerHTML=opts.map(v=>'<option>'+safe(v)+'</option>').join("");$("#uTo").innerHTML=opts.map(v=>'<option>'+safe(v)+'</option>').join("");if(opts.length>1)$("#uTo").selectedIndex=1;}
+function parseCSV(text,delimiter){const rows=[];let row=[],cell="",quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'&&text[i+1]==='"'){cell+='"';i++;}else if(c==='"')quoted=false;else cell+=c;}else if(c==='"')quoted=true;else if(c===delimiter){row.push(cell);cell="";}else if(c==="\n"){row.push(cell);rows.push(row);row=[];cell="";}else if(c!=="\r")cell+=c;}row.push(cell);if(row.length>1||row[0]!=="")rows.push(row);return rows;}
+function csvEscape(v,d){const s=v==null?"":typeof v==="object"?JSON.stringify(v):String(v);return /["\r\n]/.test(s)||s.includes(d)?'"'+s.replace(/"/g,'""')+'"':s;}
+function csvToJSON(csv,delimiter){const rows=parseCSV(csv,delimiter);if(!rows.length)return[];const headers=rows.shift().map((x,i)=>x.trim()||"column_"+(i+1));return rows.filter(r=>r.some(x=>x!=="")).map(r=>Object.fromEntries(headers.map((h,i)=>[h,r[i]??""])));}
+function jsonToCSV(arr,delimiter){if(!Array.isArray(arr)||!arr.every(x=>x&&typeof x==="object"&&!Array.isArray(x)))throw Error("Input must be an array of objects.");const cols=Array.from(new Set(arr.flatMap(x=>Object.keys(x))));return [cols.map(x=>csvEscape(x,delimiter)).join(delimiter),...arr.map(row=>cols.map(c=>csvEscape(row[c],delimiter)).join(delimiter))].join("\r\n");}
+function xmlNode(node){if(node.nodeType===3)return node.nodeValue.trim();if(node.nodeType!==1)return null;const out={};if(node.attributes.length)out["@attributes"]=Object.fromEntries(Array.from(node.attributes).map(a=>[a.name,a.value]));for(const child of node.children){const value=xmlNode(child);if(Object.hasOwn(out,child.nodeName)){if(!Array.isArray(out[child.nodeName]))out[child.nodeName]=[out[child.nodeName]];out[child.nodeName].push(value);}else out[child.nodeName]=value;}const txt=Array.from(node.childNodes).filter(n=>n.nodeType===3).map(n=>n.nodeValue.trim()).filter(Boolean).join(" ");if(txt)out["#text"]=txt;return Object.keys(out).length?out:txt;}
+function objectToXML(obj,root){function node(k,v){if(v===null||v===undefined)return"<"+k+"/>";if(Array.isArray(v))return v.map(x=>node(k,x)).join("");if(typeof v==="object")return"<"+k+">"+Object.entries(v).map(([a,b])=>node(a,b)).join("")+"</"+k+">";return"<"+k+">"+safe(String(v))+"</"+k+">";}return'<?xml version="1.0" encoding="UTF-8"?>\n'+node(root||"root",obj);}
+function markdownHTML(md){let x=safe(md);x=x.replace(/^###### (.*)$/gm,"<h6>$1</h6>").replace(/^##### (.*)$/gm,"<h5>$1</h5>").replace(/^#### (.*)$/gm,"<h4>$1</h4>").replace(/^### (.*)$/gm,"<h3>$1</h3>").replace(/^## (.*)$/gm,"<h2>$1</h2>").replace(/^# (.*)$/gm,"<h1>$1</h1>");x=x.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\*(.+?)\*/g,"<em>$1</em>").replace(/\x60([^\x60]+)\x60/g,"<code>$1</code>").replace(/\[([^\]]+)\]\((https?:\/\/[^ )]+)\)/g,'<a href="$2" rel="noopener">$1</a>');x=x.replace(/^\s*[-*] (.*)$/gm,"<li>$1</li>").replace(/(<li>.*<\/li>\n?)+/g,m=>"<ul>"+m+"</ul>");return x.split(/\n{2,}/).map(p=>/^<h\d|^<ul>|^<li>/.test(p.trim())?p:"<p>"+p.replace(/\n/g,"<br>")+"</p>").join("\n");}
+function htmlToText(html){const doc=new DOMParser().parseFromString(html,"text/html");doc.querySelectorAll("script,style,noscript").forEach(n=>n.remove());return (doc.body.textContent||"").replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();}
+function base64Encode(s){const bytes=enc.encode(s);return bytesToBase64(bytes);}
+function bytesToBase64(bytes){let bin="";for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(bin);}
+function base64Decode(s){const bin=atob(s.replace(/\s/g,""));const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));return dec.decode(bytes);}
+function parseColor(s){s=s.trim();let m;if((m=s.match(/^#?([0-9a-f]{3,8})$/i))){let h=m[1];if(h.length===3||h.length===4)h=h.split("").map(c=>c+c).join("");if(h.length===6||h.length===8)return{r:parseInt(h.slice(0,2),16),g:parseInt(h.slice(2,4),16),b:parseInt(h.slice(4,6),16),a:h.length===8?parseInt(h.slice(6,8),16)/255:1};}if((m=s.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)$/i)))return{r:+m[1],g:+m[2],b:+m[3],a:m[4]===undefined?1:+m[4]};if((m=s.match(/^hsla?\(\s*([\d.]+)(?:deg)?\s*,\s*([\d.]+)%\s*,\s*([\d.]+)%(?:\s*,\s*([\d.]+))?\s*\)$/i))){const h=(+m[1]%360)/360,s=+m[2]/100,l=+m[3]/100;const hue=(p,q,t)=>{if(t<0)t+=1;if(t>1)t-=1;if(t<1/6)return p+(q-p)*6*t;if(t<1/2)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p;};let r,g,b;if(!s)r=g=b=l;else{const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;r=hue(p,q,h+1/3);g=hue(p,q,h);b=hue(p,q,h-1/3);}return{r:Math.round(r*255),g:Math.round(g*255),b:Math.round(b*255),a:m[4]===undefined?1:+m[4]};}throw Error("Use a valid HEX, rgb() or hsl() colour.");}
+function rgbToHsl(r,g,b){r/=255;g/=255;b/=255;const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;let h=0,s=0,l=(max+min)/2;if(d){s=d/(1-Math.abs(2*l-1));switch(max){case r:h=((g-b)/d)%6;break;case g:h=(b-r)/d+2;break;default:h=(r-g)/d+4;}h*=60;if(h<0)h+=360;}return[Math.round(h),Math.round(s*100),Math.round(l*100)];}
+function rgbToCmyk(r,g,b){const R=r/255,G=g/255,B=b/255,k=1-Math.max(R,G,B);if(k>=1)return[0,0,0,100];return[Math.round((1-R-k)/(1-k)*100),Math.round((1-G-k)/(1-k)*100),Math.round((1-B-k)/(1-k)*100),Math.round(k*100)];}
+function romanEncode(n){if(!Number.isInteger(n)||n<1||n>3999)throw Error("Enter a whole number from 1 to 3999.");const vals=[[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]];let out="";for(const [v,s] of vals){while(n>=v){out+=s;n-=v;}}return out;}
+function romanDecode(s){s=s.trim().toUpperCase();if(!/^[IVXLCDM]+$/.test(s))throw Error("Enter a valid Roman numeral.");let total=0;const v={I:1,V:5,X:10,L:50,C:100,D:500,M:1000};for(let i=0;i<s.length;i++)total+=v[s[i]]<(v[s[i+1]]||0)?-v[s[i]]:v[s[i]];if(romanEncode(total)!==s)throw Error("That is not a standard Roman numeral.");return total;}
+function morseTranslate(s,mode){const map={A:".-",B:"-...",C:"-.-.",D:"-..",E:".",F:"..-.",G:"--.",H:"....",I:"..",J:".---",K:"-.-",L:".-..",M:"--",N:"-.",O:"---",P:".--.",Q:"--.-",R:".-.",S:"...",T:"-",U:"..-",V:"...-",W:".--",X:"-..-",Y:"-.--",Z:"--..",0:"-----",1:".----",2:"..---",3:"...--",4:"....-",5:".....",6:"-....",7:"--...",8:"---..",9:"----."};const rev=Object.fromEntries(Object.entries(map).map(([a,b])=>[b,a]));return mode==="Text → Morse"?s.toUpperCase().split("").map(c=>c===" "?"/":map[c]||"?").join(" "):s.trim().split(/\s+/).map(c=>c==="/"?" ":rev[c]||"?").join("");}
+function formatBytes(n){if(!Number.isFinite(n))return"—";const u=["B","KB","MB","GB","TB"];let i=0;while(n>=1000&&i<u.length-1){n/=1000;i++;}return n.toFixed(2)+" "+u[i];}
+function buildPDF(text,title){const lines=[];String(title+"\n\n"+text).split(/\r?\n/).forEach(line=>{while(line.length>88){lines.push(line.slice(0,88));line=line.slice(88);}lines.push(line);});const pages=[];for(let i=0;i<lines.length;i+=48)pages.push(lines.slice(i,i+48));const objects=[];const add=s=>{objects.push(s);return objects.length;};const catalog=add("");const pagesObj=add("");const font=add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");const kids=[];pages.forEach(page=>{const content="BT\n/F1 10 Tf\n50 790 Td\n14 TL\n"+page.map(line=>"("+pdfEscape(line)+") Tj\nT*").join("\n")+"\nET";const stream=add("<< /Length "+content.length+" >>\nstream\n"+content+"\nendstream");const pageId=add("<< /Type /Page /Parent "+pagesObj+" 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 "+font+" 0 R >> >> /Contents "+stream+" 0 R >>");kids.push(pageId+" 0 R");});objects[catalog-1]="<< /Type /Catalog /Pages "+pagesObj+" 0 R >>";objects[pagesObj-1]="<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+kids.length+" >>";let pdf="%PDF-1.4\n";const offsets=[0];objects.forEach((o,i)=>{offsets.push(pdf.length);pdf+=(i+1)+" 0 obj\n"+o+"\nendobj\n";});const xref=pdf.length;pdf+="xref\n0 "+(objects.length+1)+"\n0000000000 65535 f \n"+offsets.slice(1).map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<< /Size "+(objects.length+1)+" /Root "+catalog+" 0 R >>\nstartxref\n"+xref+"\n%%EOF";return new Blob([pdf],{type:"application/pdf"});}
+function pdfEscape(s){return String(s).normalize("NFKD").replace(/[^\x20-\x7E]/g,"?").replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");}
+function parseBigIntBase(value,base){let s=value.trim().toLowerCase(),sign=1n;if(s.startsWith("-")){sign=-1n;s=s.slice(1);}else if(s.startsWith("+"))s=s.slice(1);if(!s)throw Error("Enter a number.");let n=0n;for(const ch of s){const d=parseInt(ch,36);if(Number.isNaN(d)||d>=base)throw Error("Invalid digit for base "+base+".");n=n*BigInt(base)+BigInt(d);}return n*sign;}
+function zonedDateToUTC(value,zone){const parts=value.split(/[-T:]/).map(Number);if(parts.length<5||parts.some(Number.isNaN))throw Error("Enter a valid date and time.");const [y,mo,d,h,mi]=parts;const target=Date.UTC(y,mo-1,d,h,mi);let guess=target;for(let i=0;i<4;i++){const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(guess)).map(x=>[x.type,x.value]));const observed=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute);const diff=target-observed;guess+=diff;if(!diff)break;}return new Date(guess);}
+function get(id){const el=$("#"+id);return el?el.value:"";}
+async function runTool(id){
+  clearMessage();
+  try{
+  switch(id){
+    case"units":{const group=get("uGroup"),v=Number(get("uValue")),a=get("uFrom"),b=get("uTo");if(!Number.isFinite(v))throw Error("Enter a valid number.");const out=v*units[group][a]/units[group][b];setTextResult("Converted value",fmt(v)+" "+displayUnit(a)+" = "+fmt(out)+" "+displayUnit(b));break;}
+    case"temperature":{const v=Number(get("tValue")),a=get("tFrom"),b=get("tTo");if(!Number.isFinite(v))throw Error("Enter a valid temperature.");const k=temperature[a].toK(v);if(k<0)throw Error("A temperature below absolute zero is not valid.");setTextResult("Converted temperature",fmt(v)+" ° "+a+" = "+fmt(temperature[b].fromK(k))+" ° "+b);break;}
+    case"cooking":{const map={US_cup:236.5882365,US_tablespoon:14.7867648,US_teaspoon:4.9289216,millilitre:1,litre:1000,US_fluid_ounce:29.5735296,US_pint:473.176473,US_quart:946.352946};const v=Number(get("cValue")),a=get("cFrom"),b=get("cTo");if(!Number.isFinite(v))throw Error("Enter an amount.");setTextResult("Kitchen conversion",fmt(v)+" "+displayUnit(a)+" = "+fmt(v*map[a]/map[b])+" "+displayUnit(b));break;}
+    case"case":{const s=get("caseIn"),mode=get("caseMode");let o=s;if(mode==="UPPERCASE")o=s.toUpperCase();else if(mode==="lowercase")o=s.toLowerCase();else if(mode==="Title Case")o=s.toLowerCase().replace(/\b([a-z])/g,m=>m.toUpperCase());else if(mode==="Sentence case")o=s.toLowerCase().replace(/(^\s*[a-z]|[.!?]\s+[a-z])/g,m=>m.toUpperCase());else if(mode==="camelCase"||mode==="PascalCase"||mode==="snake_case"||mode==="kebab-case"||mode==="CONSTANT_CASE"){const words=s.trim().replace(/([a-z0-9])([A-Z])/g,"$1 $2").split(/[^A-Za-z0-9]+/).filter(Boolean).map(x=>x.toLowerCase());if(mode==="camelCase")o=words.map((x,i)=>i?x[0].toUpperCase()+x.slice(1):x).join("");else if(mode==="PascalCase")o=words.map(x=>x[0].toUpperCase()+x.slice(1)).join("");else if(mode==="CONSTANT_CASE")o=words.join("_").toUpperCase();else o=words.join(mode==="snake_case"?"_":"-");}else o=[...s].map(c=>c===c.toUpperCase()?c.toLowerCase():c.toUpperCase()).join("");setTextResult("Converted text",o);break;}
+    case"json":{const obj=JSON.parse(get("jsonIn"));const mode=get("jsonMode");if(mode==="Validate only")setTextResult("JSON valid","Valid JSON ✓\nRoot type: "+(Array.isArray(obj)?"array":obj===null?"null":typeof obj));else if(mode==="Minify")setTextResult("Minified JSON",JSON.stringify(obj));else if(mode==="Sort keys"){const sort=v=>Array.isArray(v)?v.map(sort):v&&typeof v==="object"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,sort(v[k])])):v;setTextResult("Sorted JSON",JSON.stringify(sort(obj),null,2));}else setTextResult("Formatted JSON",JSON.stringify(obj,null,2));break;}
+    case"csv":{const d=get("csvDelimiter")||",";if(d.length!==1)throw Error("Delimiter must be one character.");if(get("csvMode")==="CSV → JSON"){const a=csvToJSON(get("csvIn"),d);setTextResult("JSON output",JSON.stringify(a,null,2));}else{const a=JSON.parse(get("csvIn"));const csv=jsonToCSV(a,d);setTextResult("CSV output",csv);}break;}
+    case"xml":{if(get("xmlMode")==="XML → JSON"){const doc=new DOMParser().parseFromString(get("xmlIn"),"application/xml");const pe=doc.querySelector("parsererror");if(pe)throw Error("Invalid XML: "+pe.textContent.slice(0,140));setTextResult("JSON output",JSON.stringify({[doc.documentElement.nodeName]:xmlNode(doc.documentElement)},null,2));}else{const o=JSON.parse(get("xmlIn"));setTextResult("XML output",objectToXML(o));}break;}
+    case"url":{const s=get("urlIn"),m=get("urlMode");let o;if(m==="URL encode")o=encodeURIComponent(s);else if(m==="URL decode")o=decodeURIComponent(s);else if(m==="Base64 encode")o=base64Encode(s);else if(m==="Base64 decode")o=base64Decode(s);else if(m==="HTML entity encode")o=s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));else{o=new DOMParser().parseFromString(s,"text/html").documentElement.textContent;}setTextResult("Converted text",o);break;}
+    case"markdown":{const s=get("mdIn");if(get("mdMode")==="Markdown → HTML"){const html=markdownHTML(s);setResult("HTML output","<pre>"+safe(html)+"</pre>",html,"text");}else setTextResult("Plain text",htmlToText(s));break;}
+    case"jwt":{const parts=get("jwtIn").trim().split(".");if(parts.length!==3)throw Error("A JWT usually has three dot-separated sections.");const decodePart=p=>JSON.parse(base64Decode(p.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-p.length%4)%4)));const out={header:decodePart(parts[0]),payload:decodePart(parts[1]),signature:"[not verified or decoded]"};setTextResult("Decoded JWT (not verified)",JSON.stringify(out,null,2));showMessage("This only decodes the visible token contents. It does not verify the signature or trust the claims.","error");break;}
+    case"morse":setTextResult("Morse translation",morseTranslate(get("morseIn"),get("morseMode")));break;
+    case"number":{const base=Number(get("nFrom")),to=Number(get("nTo"));const n=parseBigIntBase(get("nValue"),base);setTextResult("Base conversion",get("nValue")+" (base "+base+") = "+n.toString(to).toUpperCase()+" (base "+to+")");break;}
+    case"roman":{const v=get("romanIn").trim();setTextResult("Roman numeral",get("romanMode")==="Number → Roman"?romanEncode(Number(v)):String(romanDecode(v)));break;}
+    case"percent":{const x=Number(get("pX")),y=Number(get("pY"));if(!Number.isFinite(x)||!Number.isFinite(y))throw Error("Enter two valid numbers.");const m=get("pMode");let o;if(m==="What is X% of Y?")o=x/100*y;else if(m==="X is what percent of Y?"){if(!y)throw Error("Y cannot be zero.");o=x/y*100;setTextResult("Percentage result",fmt(x)+" is "+fmt(o)+"% of "+fmt(y));break;}else if(m==="Percentage change from X to Y"){if(!x)throw Error("Starting value cannot be zero.");o=(y-x)/Math.abs(x)*100;setTextResult("Percentage change",fmt(x)+" → "+fmt(y)+" = "+(o>=0?"+":"")+fmt(o)+"%");break;}else{o=y*(1-x/100);}setTextResult("Calculated value",fmt(o));break;}
+    case"color":{const c=parseColor(get("cInput"));const hex="#"+[c.r,c.g,c.b].map(x=>Math.round(x).toString(16).padStart(2,"0")).join("").toUpperCase();const h=rgbToHsl(c.r,c.g,c.b),k=rgbToCmyk(c.r,c.g,c.b);$("#cHex").value=hex;$("#cRgb").value="rgb("+c.r+", "+c.g+", "+c.b+")";$("#cHsl").value="hsl("+h[0]+", "+h[1]+"%, "+h[2]+"%)";$("#cCmyk").value=k.map(x=>x+"%").join(", ");$("#colorPreview").style.background=hex;setTextResult("CSS colour",hex+"\n"+$("#cRgb").value+"\n"+$("#cHsl").value+"\nCMYK: "+$("#cCmyk").value);break;}
+    case"date":{const raw=Number(get("dValue"));if(!Number.isFinite(raw))throw Error("Enter a valid timestamp.");const ms=get("dMode")==="Seconds"?raw*1000:get("dMode")==="Milliseconds"?raw:Math.abs(raw)<1e11?raw*1000:raw;const d=new Date(ms);if(!Number.isFinite(d.getTime()))throw Error("Timestamp is outside the supported date range.");setTextResult("Timestamp conversion","ISO: "+d.toISOString()+"\nLocal: "+d.toString()+"\nUTC: "+d.toUTCString()+"\nSeconds: "+Math.floor(ms/1000)+"\nMilliseconds: "+Math.floor(ms));break;}
+    case"timezone":{const d=zonedDateToUTC(get("zDate"),get("zFrom"));if(!Number.isFinite(d.getTime()))throw Error("Enter a valid date and time.");const opts={dateStyle:"full",timeStyle:"long"};const from=new Intl.DateTimeFormat("en-NZ",{...opts,timeZone:get("zFrom")}).format(d);const to=new Intl.DateTimeFormat("en-NZ",{...opts,timeZone:get("zTo")}).format(d);setTextResult("Time zone comparison","From ("+get("zFrom")+"): "+from+"\nTo ("+get("zTo")+"): "+to+"\nUTC: "+d.toISOString()+"\nNote: ambiguous or skipped daylight-saving local times can require manual checking.");break;}
+    case"duration":{const map={milliseconds:.001,seconds:1,minutes:60,hours:3600,days:86400,weeks:604800};const v=Number(get("duValue"));if(!Number.isFinite(v))throw Error("Enter a duration.");setTextResult("Converted duration",fmt(v)+" "+get("duFrom")+" = "+fmt(v*map[get("duFrom")]/map[get("duTo")])+" "+get("duTo"));break;}
+    case"hash":await hashAction();return;
+    case"regex":{const p=new RegExp(get("rePattern"),get("reFlags"));const s=get("reText");const matches=[...s.matchAll(p)];setTextResult("Regex matches",matches.length?matches.map((m,i)=>(i+1)+". "+JSON.stringify(m[0])+" at index "+m.index+(m.length>1?" · groups: "+JSON.stringify(m.slice(1)):"")).join("\n"):"No matches found.");break;}
+    case"wordcount":{const s=get("wcIn"),words=(s.trim().match(/\S+/g)||[]).length,chars=[...s].length,lines=s?s.split(/\r?\n/).length:0,sentences=(s.match(/[.!?]+(?=\s|$)/g)||[]).length;setTextResult("Text statistics","Words: "+words+"\nCharacters: "+chars+"\nCharacters (no spaces): "+s.replace(/\s/g,"").length+"\nLines: "+lines+"\nSentences (approx.): "+sentences+"\nReading time: "+(words?Math.ceil(words/220):0)+" min");break;}
+    case"htmltext":setTextResult("Extracted text",htmlToText(get("htIn")));break;
+    case"text-file":{const ext=get("tfType"),name=(get("tfName").trim()||"converted-file").replace(/[^\w.-]+/g,"-")+"."+ext;const mime={txt:"text/plain",html:"text/html",md:"text/markdown",json:"application/json",xml:"application/xml",csv:"text/csv",css:"text/css",js:"text/javascript"}[ext];let text=get("tfIn");if(ext==="json"){try{text=JSON.stringify(JSON.parse(text),null,2);}catch(e){throw Error("The selected JSON output is not valid JSON.");}}addDownload(new Blob([text],{type:mime+";charset=utf-8"}),name,"File created");break;}
+    case"pdf":{const blob=buildPDF(get("pdfIn"),get("pdfTitle")||"Document");addDownload(blob,"omni-convert-document.pdf","PDF created");break;}
+    case"gzip":await gzipAction();return;
+    case"image":case"image-resize":await imageAction();return;
+    default:throw Error("This tool is not implemented.");
+  }
+  showMessage("Conversion complete.","success");
+  }catch(e){showMessage(e.message||String(e),"error");}
+}
+async function hashAction(){const algo=get("hashMode");let bytes;if($("#hashFile")&&$("#hashFile").files[0])bytes=await $("#hashFile").files[0].arrayBuffer();else bytes=enc.encode(get("hashIn"));const digest=await crypto.subtle.digest(algo,bytes);const hex=Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,"0")).join("");setTextResult(algo+" digest",hex);showMessage("Hash generated locally.","success");}
+async function gzipAction(){if(!("CompressionStream"in window)||!("DecompressionStream"in window))throw Error("This browser does not support Compression Streams.");const f=$("#gzFile").files[0];if(!f)throw Error("Choose a file first.");const decompress=get("gzMode").startsWith("Decompress");const stream=f.stream().pipeThrough(decompress?new DecompressionStream("gzip"):new CompressionStream("gzip"));const blob=await new Response(stream).blob();const name=decompress?f.name.replace(/\.gz$/i,"")||"decompressed.bin":f.name+".gz";addDownload(blob,name,decompress?"File decompressed":"File compressed");showMessage("Processed "+formatBytes(f.size)+" → "+formatBytes(blob.size),"success");}
+function setupImageInput(){const inp=$("#imgFiles"),drop=$("#imageDrop");if(!inp)return;const update=files=>{state.files=Array.from(files).filter(f=>f.type.startsWith("image/"));$("#imageList").innerHTML=state.files.map(f=>'<span class="filechip">'+safe(f.name)+' · '+formatBytes(f.size)+'</span>').join("");};inp.addEventListener("change",()=>update(inp.files));drop.addEventListener("dragover",e=>{e.preventDefault();drop.classList.add("drag");});drop.addEventListener("dragleave",()=>drop.classList.remove("drag"));drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("drag");update(e.dataTransfer.files);});}
+function loadImage(file){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{URL.revokeObjectURL(url);resolve(img);};img.onerror=()=>{URL.revokeObjectURL(url);reject(Error("The browser could not decode "+file.name));};img.src=url;});}
+async function imageAction(){const files=state.files.length?state.files:Array.from($("#imgFiles").files);if(!files.length)throw Error("Choose at least one image.");const width=Number(get("imgWidth"))||0,height=Number(get("imgHeight"))||0,q=Math.max(.01,Math.min(1,(Number(get("imgQuality"))||90)/100)),type=get("imgFormat"),fit=get("imgFit");const outputs=[];for(const file of files){const img=await loadImage(file);let w=width||img.naturalWidth,h=height||img.naturalHeight;if(!width&&height)w=Math.round(img.naturalWidth*h/img.naturalHeight);if(!height&&width)h=Math.round(img.naturalHeight*w/img.naturalWidth);if(fit.startsWith("Contain")){const scale=Math.min(w/img.naturalWidth,h/img.naturalHeight);w=Math.max(1,Math.round(img.naturalWidth*scale));h=Math.max(1,Math.round(img.naturalHeight*scale));}const canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;const ctx=canvas.getContext("2d");if(type==="image/jpeg"){ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);}if(fit.startsWith("Cover")&&width&&height){const scale=Math.max(w/img.naturalWidth,h/img.naturalHeight),sw=w/scale,sh=h/scale,sx=(img.naturalWidth-sw)/2,sy=(img.naturalHeight-sh)/2;ctx.drawImage(img,sx,sy,sw,sh,0,0,w,h);}else ctx.drawImage(img,0,0,w,h);const blob=await new Promise(resolve=>canvas.toBlob(resolve,type,q));if(!blob)throw Error("The selected output format could not be created.");const ext=type==="image/jpeg"?"jpg":type==="image/webp"?"webp":"png";outputs.push({blob,name:file.name.replace(/\.[^.]+$/,"")+"."+ext,w,h});}
+if(outputs.length===1){addDownload(outputs[0].blob,outputs[0].name,"Image converted");const previewUrl=URL.createObjectURL(outputs[0].blob);$("#resultBody").innerHTML='<img src="'+previewUrl+'" alt="Converted image preview"><div class="resulttext">'+safe(outputs[0].name)+' · '+outputs[0].w+' × '+outputs[0].h+' · '+formatBytes(outputs[0].blob.size)+'<br><a href="'+state.resultUrl+'" download="'+safe(outputs[0].name)+'">Download image ↓</a></div>';}else{const filesToZip=await Promise.all(outputs.map(async o=>({name:o.name,data:new Uint8Array(await o.blob.arrayBuffer())})));const blob=await createZip(filesToZip);addDownload(blob,"converted-images.zip","Batch images converted");showMessage(outputs.length+" images processed and packed into a ZIP archive.","success");}}
+async function createZip(files){const crcTable=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();const crc=data=>{let c=0xffffffff;for(const b of data)c=crcTable[(c^b)&255]^(c>>>8);return(c^0xffffffff)>>>0;};const chunks=[],central=[];let offset=0;for(const f of files){const name=enc.encode(f.name),data=f.data instanceof Uint8Array?f.data:new Uint8Array(f.data),c=crc(data),local=new Uint8Array(30+name.length+data.length),v=new DataView(local.buffer);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0,true);v.setUint16(8,0,true);v.setUint32(14,c,true);v.setUint32(18,data.length,true);v.setUint32(22,data.length,true);v.setUint16(26,name.length,true);local.set(name,30);local.set(data,30+name.length);chunks.push(local);const ce=new Uint8Array(46+name.length),cv=new DataView(ce.buffer);cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0,true);cv.setUint16(10,0,true);cv.setUint32(16,c,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);cv.setUint16(28,name.length,true);cv.setUint32(42,offset,true);ce.set(name,46);central.push(ce);offset+=local.length;}const centralSize=central.reduce((n,x)=>n+x.length,0),end=new Uint8Array(22),dv=new DataView(end.buffer);dv.setUint32(0,0x06054b50,true);dv.setUint16(8,files.length,true);dv.setUint16(10,files.length,true);dv.setUint32(12,centralSize,true);dv.setUint32(16,offset,true);return new Blob([...chunks,...central,end],{type:"application/zip"});}
+function readZipStore(buffer){const v=new DataView(buffer),u=new Uint8Array(buffer),files=[];let p=0;while(p+30<u.length){if(v.getUint32(p,true)!==0x04034b50)break;const method=v.getUint16(p+8,true),size=v.getUint32(p+18,true),nameLen=v.getUint16(p+26,true),extra=v.getUint16(p+28,true);const name=dec.decode(u.slice(p+30,p+30+nameLen));const start=p+30+nameLen+extra;if(method!==0)throw Error("This entry uses compression. Only stored ZIP entries are supported by this built-in extractor.");files.push({name,data:u.slice(start,start+size)});p=start+size;}if(!files.length)throw Error("No supported entries were found in this ZIP file.");return files;}
+async function zipCreate(){const fs=Array.from($("#zipFiles").files);if(!fs.length)throw Error("Select one or more files.");const items=await Promise.all(fs.map(async f=>({name:f.name,data:new Uint8Array(await f.arrayBuffer())})));const blob=await createZip(items);addDownload(blob,"omni-convert-archive.zip","ZIP archive created");showMessage("Added "+items.length+" files to the archive.","success");}
+async function zipExtract(){const f=$("#unzipFile").files[0];if(!f)throw Error("Choose a ZIP file.");const files=readZipStore(await f.arrayBuffer());const blob=await createZip(files);addDownload(blob,"extracted-files.zip","Extracted files");showMessage("Found "+files.length+" stored entries. The extracted entries are packaged into a ZIP for download.","success");}
+async function encodeDataFile(){const f=$("#dataFile").files[0];if(!f)throw Error("Choose a file.");const bytes=new Uint8Array(await f.arrayBuffer());const b64=bytesToBase64(bytes);setTextResult("Data URI","data:"+(f.type||"application/octet-stream")+";base64,"+b64);}
+async function decodeDataFile(){const s=get("dataInput").trim(),m=s.match(/^data:([^;,]+)?(;base64)?,(.*)$/s);if(!m)throw Error("Enter a valid Data URI.");let bytes;if(m[2]){const bin=atob(m[3]);bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));}else bytes=enc.encode(decodeURIComponent(m[3]));const ext=(m[1]||"application/octet-stream").split("/")[1]||"bin";addDownload(new Blob([bytes],{type:m[1]||"application/octet-stream"}),(get("dataName")||"decoded-file")+"."+ext,"Data URI decoded");}
+$("#toolFields").addEventListener("click",async e=>{const id=e.target.id;try{if(id==="run"){runTool(state.active);return;}if(id==="encodeFile"){await encodeDataFile();return;}if(id==="decodeData"){await decodeDataFile();return;}if(id==="zipCreate"){await zipCreate();return;}if(id==="zipExtract"){await zipExtract();return;}}catch(err){showMessage(err.message||String(err),"error");}});
+$("#favBtn").addEventListener("click",()=>{const id=state.active;if(!id)return;state.favourites=state.favourites.includes(id)?state.favourites.filter(x=>x!==id):[...state.favourites,id];localStorage.setItem("omni:favs",JSON.stringify(state.favourites));$("#favBtn").textContent=state.favourites.includes(id)?"★ Saved":"☆ Save";$("#savedCount").textContent=state.favourites.length;renderGrid();});
+$("#closeWork").addEventListener("click",()=>$("#workspace").classList.remove("open"));
+$("#copyResult").addEventListener("click",async()=>{if(state.resultKind==="download"&&state.resultUrl){const a=document.createElement("a");a.href=state.resultUrl;a.download=state.resultName;a.click();return;}try{await navigator.clipboard.writeText(state.resultText);toast("Copied to clipboard.");}catch(e){toast("Clipboard access was blocked by the browser.");}});
+function openTool(id){const t=tools.find(x=>x.id===id);if(!t)return;state.active=id;renderTool(t);state.history=[id,...state.history.filter(x=>x!==id)].slice(0,8);localStorage.setItem("omni:history",JSON.stringify(state.history));}
+function renderGrid(){const list=tools.filter(t=>(state.category==="All"||state.category===t.category||(state.category==="Saved"&&state.favourites.includes(t.id)))&&(!state.query||(t.name+" "+t.desc+" "+t.category).toLowerCase().includes(state.query.toLowerCase())));$("#toolGrid").innerHTML=list.length?list.map(t=>'<button class="toolcard" data-tool="'+t.id+'" type="button"><span class="tag">'+(t.tag||t.category)+'</span><div class="toolico">'+t.icon+'</div><h4>'+safe(t.name)+'</h4><p>'+safe(t.desc)+'</p></button>').join(""):'<div class="empty" style="grid-column:1/-1">No converters found. Try a different search.</div>';$("#visibleCount").textContent=list.length+" tools";$("#sectionTitle").textContent=state.category==="All"?"Explore converters":state.category==="Saved"?"Your favourites":state.category+" converters";$("#sectionSub").textContent=state.query?"Search results for “"+state.query+"”":"Pick a tool to open its conversion workspace.";$("#savedCount").textContent=state.favourites.length;}
+$("#toolGrid").addEventListener("click",e=>{const b=e.target.closest("[data-tool]");if(b)openTool(b.dataset.tool);});
+$("#nav").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(!b)return;state.category=b.dataset.category;$$(".navitem").forEach(n=>n.classList.toggle("active",n===b));renderGrid();});
+$("#search").addEventListener("input",e=>{state.query=e.target.value;renderGrid();});
+$("#themeBtn").addEventListener("click",()=>{document.body.classList.toggle("light");document.documentElement.style.colorScheme=document.body.classList.contains("light")?"light":"dark";toast(document.body.classList.contains("light")?"Light theme enabled.":"Dark theme enabled.");});
+$("#openFiles").addEventListener("click",()=>openTool("image"));
+$("#randomTool").addEventListener("click",()=>openTool(tools[Math.floor(Math.random()*tools.length)].id));
+$("#historyBtn").addEventListener("click",()=>{const ids=state.history.filter(id=>tools.some(t=>t.id===id));if(!ids.length){toast("No recent conversions yet.");return;}openTool(ids[0]);toast("Opened your most recent converter.");});
+document.addEventListener("keydown",e=>{if(e.key==="/"&&document.activeElement.tagName!=="INPUT"&&document.activeElement.tagName!=="TEXTAREA"){e.preventDefault();$("#search").focus();}if(e.key==="Escape")$("#workspace").classList.remove("open");});
+$("#allCount").textContent=tools.length;$("#toolTotal").textContent=tools.length;renderGrid();
+})();
+</script>
+</body>
+</html>
