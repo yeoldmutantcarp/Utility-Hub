@@ -22,17 +22,17 @@ CONVERSION_TIMEOUT = int(os.getenv("CONVERSION_TIMEOUT_SECONDS", "180"))
 MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024
 
 FORMAT_GROUPS = {
-    "images": set("png jpg jpeg jpe jfif bmp dib gif webp avif heic heif tif tiff svg ico cur psd psb dds exr hdr raw dng nef cr2 cr3 arw orf rw2 raf pef 3fr mef iiq kdc dcr erf mrw sr2 srf x3f pcx pcd pgm ppm pbm pnm ras sgi tga xbm xpm xwd jp2 j2k jpf jpx jpm jng mng apng".split()),
-    "audio": set("mp3 wav wave flac aac m4a m4b m4p ogg oga opus wma aiff aif au caf amr ac3 dts ape wv tta mp2 mpc spx ra ram voc vox 8svx mid midi kar snd".split()),
-    "video": set("mp4 m4v mov qt avi mkv webm wmv flv f4v 3gp 3g2 mpeg mpg mpe m2v m2ts ts mts vob ogv rm rmvb asf divx xvid mxf dv hevc av1 mpv swf".split()),
-    "documents": set("pdf txt rtf doc docx docm dot dotx dotm odt ott abw wpd wps html htm xhtml mht mhtml xml ps eps tex latex md markdown org rst adoc asciidoc djvu oxps xps".split()),
-    "spreadsheets": set("csv tsv xls xlsx xlsm xlsb xlt xltx xltm ods ots numbers dbf prn dif sylk slk fods gnumeric".split()),
-    "presentations": set("ppt pptx pptm pot potx potm pps ppsx ppsm odp otp key".split()),
-    "ebooks": set("epub mobi azw azw3 kf8 prc pdb fb2 lrf lit rb snb tcr cbz cbr cb7".split()),
-    "archives": set("zip 7z rar tar gz tgz bz2 tbz2 xz txz zst lz lzma lzo cab iso arj ace lzh lha wim deb rpm dmg cpio ar jar xar pkg".split()),
-    "fonts": set("ttf otf woff woff2 eot dfont pfa pfb cff fon fnt".split()),
-    "vectors": set("ai eps ps svg emf wmf odg vsd vsdx cdr cmx plt fig sk1 cgm dxf dwg stl obj fbx dae 3ds blend gltf glb usd usdz ply step stp iges igs 3mf amf skp ifc off ma mb abc vdb".split()),
-    "data": set("json jsonl ndjson xml yaml yml toml ini conf cfg sql db sqlite sqlite3 parquet orc avro feather arrow geojson kml shp shx prj topojson proto protobuf bin dat log md css js mjs ts tsx jsx py java c cpp h cs go rs php rb swift kt ps1 bat sh wasm".split()),
+    "images": set("png jpg jpeg bmp gif webp avif heic heif tiff tif svg ico psd dds exr hdr raw dng nef cr2 cr3 arw orf rw2 raf pcx pgm ppm pbm jp2 apng jpe jfif dib cur psb tga sgi ras pnm pcd xbm xpm xwd j2k jpf jpx jpm jng mng 3fr mef iiq kdc dcr erf mrw sr2 srf x3f pef crw k25".split()),
+    "audio": set("mp3 wav flac aac m4a ogg opus wma aiff au caf amr ac3 dts ape wv mp2 mid midi voc aifc amb cdda gsm snd cvsd htk ircam nist paf pvf sd2 sln w64 wve".split()),
+    "video": set("mp4 mov mkv webm avi wmv flv 3gp 3g2 mpeg mpg m2ts ts vob ogv rm asf divx mxf dv hevc av1 swf ogm wtv mod tod m1v mpeg2 m2v mts f4v mpe rmvb xvid yuv".split()),
+    "documents": set("pdf txt rtf doc docx odt ott html htm xml ps eps tex md markdown djvu xps docm dot dotm dotx abw wpd wps xhtml mht mhtml org rst adoc asciidoc latex oxps".split()),
+    "spreadsheets": set("csv tsv xls xlsx ods ots numbers dbf dif xlsm xlsb xlt xltx xltm prn sylk slk fods gnumeric".split()),
+    "presentations": set("ppt pptx pptm pot potx pps ppsx odp otp key potm ppsm".split()),
+    "ebooks": set("epub mobi azw azw3 prc pdb fb2 lrf lit cbz cbr rb snb tcr cb7 kfx".split()),
+    "archives": set("zip 7z rar tar gz tgz bz2 xz zst cab iso arj lzh wim deb rpm dmg cpio jar tbz2 txz lzma lzo xpi zipx z taz".split()),
+    "fonts": set("ttf otf woff woff2 eot dfont pfa pfb cff pt3 t11 t42 sfd ufo afm".split()),
+    "vectors": set("ai eps svg emf wmf cdr cgm dxf dwg stl obj fbx dae 3ds blend gltf glb ply step iges 3mf skp ifc ccx cdt dst exp pcs pes sk sk1 3dm sat sab ipt iam gcode nc sldprt sldasm x_t x_b 3dxml vrml wrl x3d".split()),
+    "data": set("json jsonl xml yaml yml toml ini sql db sqlite parquet avro geojson kml shp proto bin dat log css js ts tsx jsx py java c cpp cs go rs php rb swift ps1 sh wasm sqlitedb db3 duckdb ipynb r rdata rds sas7bdat sav dta mat h5 hdf5 fits fit gpx pbf osm".split()),
 }
 
 ALL_FORMATS = set().union(*FORMAT_GROUPS.values())
@@ -115,6 +115,15 @@ def run_command(args: list[str], workdir: Path, timeout: Optional[int] = None) -
 
 
 def convert_data(source: Path, destination: Path, src_ext: str, dst_ext: str) -> bool:
+    # Do not read large binary uploads into RAM just to discover that a text
+    # conversion handler does not apply. PDF-to-text is handled by Poppler.
+    if src_ext not in TEXT_DATA_FORMATS:
+        return False
+
+    if src_ext == dst_ext:
+        shutil.copyfile(source, destination)
+        return True
+
     raw = source.read_text(encoding="utf-8-sig", errors="replace")
 
     if src_ext in {"json", "jsonl", "ndjson"} and dst_ext in {"yaml", "yml"}:
@@ -210,10 +219,6 @@ def convert_data(source: Path, destination: Path, src_ext: str, dst_ext: str) ->
             )
         else:
             destination.write_text(raw, encoding="utf-8")
-        return True
-
-    if src_ext == dst_ext and src_ext in TEXT_DATA_FORMATS:
-        shutil.copyfile(source, destination)
         return True
 
     return False
@@ -336,6 +341,7 @@ async def health():
         "max_upload_mb": MAX_UPLOAD_MB,
         "engines": engines,
         "available_engine_count": sum(bool(value) for value in engines.values()),
+        "catalogue_extension_count": len(ALL_FORMATS),
     }
 
 
@@ -343,6 +349,7 @@ async def health():
 async def formats():
     return {
         "format_groups": {name: sorted(values) for name, values in FORMAT_GROUPS.items()},
+        "unique_extension_count": len(ALL_FORMATS),
         "engines": engine_status(),
         "note": "The catalogue is not a guarantee that every format pair is compatible.",
     }
