@@ -16,7 +16,7 @@ The container bundles multiple open-source conversion engines behind one small A
 - FontForge for supported font conversions.
 - Python handlers for JSON, YAML, CSV, TSV and XML pairs.
 
-The installed engines each have their own format and codec limitations. This is a broad multi-engine converter, not a guarantee that every format can convert to every other format. Some formats are read-only, proprietary, encrypted, damaged, or depend on optional codecs.
+The frontend currently lists 353 unique file extensions across 11 categories. The API has a matching extension allowlist; the installed engines each have their own format and codec limitations. This is a broad multi-engine converter, not a guarantee that every format can convert to every other format. An extension in the allowlist is not proof that the current Docker image can decode or encode that file. Some formats are read-only, proprietary, encrypted, damaged, or depend on optional codecs.
 
 ## Run locally with Docker
 
@@ -43,7 +43,7 @@ Recommended environment settings:
 
 After deploying, copy the server's public HTTPS URL into **Engine** in the OmniConvert website.
 
-The frontend posts multipart form data to `POST /api/convert` with fields `file` and `target_format`. The API returns the converted file as an attachment.
+The frontend posts multipart form data to `POST /api/convert` with fields `file` and `target_format`. The API returns the converted file as an attachment. `GET /api/formats` publishes the server-side catalogue and detected engine binaries.
 
 ## Security and limitations
 
