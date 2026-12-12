@@ -1,43 +1,47 @@
-# OmniConvert
+# OmniConvert — Universal File Converter
 
-A browser-first conversion studio added as a separate page inside the public **Utility-Hub** repository.
+The public GitHub Pages front end is a Convertio-style file-conversion workspace with a separate page for specialist utilities.
 
 ## Open the app
 
-When GitHub Pages is enabled for the repository, the app is available at:
+- Main converter: https://yeoldmutantcarp.github.io/Utility-Hub/omni-convert/
+- Specialist tools: https://yeoldmutantcarp.github.io/Utility-Hub/omni-convert/tools.html
+- Front-end source: `omni-convert/index.html`
+- Optional conversion API: `omni-convert/server/`
 
-https://yeoldmutantcarp.github.io/Utility-Hub/omni-convert/
+## Format catalogue
 
-Source file: `omni-convert/index.html`
+The format picker currently lists **353 unique file extensions** in 11 groups: images, audio, video, documents, spreadsheets, presentations, ebooks, archives, fonts, vectors/CAD, and data/code.
 
-## Included tools
+A format appearing in the catalogue does not mean every input/output pair is supported. Format support depends on the conversion engine installed, whether it can read the input, whether it can write the output, and whether the particular codecs/features are compatible.
 
-- **Files and media:** image format conversion (PNG, JPEG and WebP where the browser supports them), batch image resizing, text-to-file export, text-to-PDF export, GZIP compression/decompression, and basic ZIP archive creation/extraction.
-- **Text and data:** case conversion, JSON validation/formatting/minifying/sorting, CSV ↔ JSON, XML ↔ JSON, URL encoding, UTF-8 Base64, HTML entities, Markdown ↔ HTML, JWT payload inspection, Morse code, SHA-256/SHA-384/SHA-512 hashes, regular-expression testing, Data URI conversion, text statistics, and HTML-to-text.
-- **Units and science:** length, area, volume, mass, speed, time, data size, pressure, energy, power, frequency, angle, temperature and kitchen measurements.
-- **Numbers and maths:** binary/octal/decimal/hex/base-36 conversion, Roman numerals and percentage calculations.
-- **Date and time:** Unix timestamps, time-zone comparisons and duration conversion.
-- **Colour:** HEX, RGB, HSL and CMYK representations.
+## Browser conversions
 
-## Privacy and operation
+The static GitHub Pages page can convert a limited set of image and text formats locally in the browser. It supports multiple file selection, drag-and-drop, an output-format picker, a queue, and per-file downloads.
 
-The application has no account system and no conversion backend. Inputs are processed locally in the browser. Favourite tools and recently opened tools are stored in the browser's local storage.
+## Optional broad conversion engine
 
-The page is a static HTML application with no build step and no required third-party JavaScript dependencies. It can be hosted on GitHub Pages.
+The FastAPI and Docker source lives in `omni-convert/server/`. It is designed to connect open-source engines for supported media, image, office-document, ebook, archive, vector/3D, and structured-data conversions.
 
-## Known format limitations
+The API source is committed but is **not automatically hosted by GitHub Pages**. It must be built and deployed as a separate Docker service. Until a public API server is deployed and its URL is saved in the website's **Engine** settings, conversions outside the built-in browser subset will show an error rather than pretend to have succeeded.
 
-“Anything to anything” cannot be guaranteed by a browser-only static page: many formats require specialised codecs, fonts, parsers or licensed software. OmniConvert only offers the transformations listed in the interface.
+### API endpoints
 
-- Image conversion depends on formats decoded and encoded by the current browser. Animated images may be reduced to the browser-decoded frame.
-- Text-to-PDF creates a basic searchable document; non-ASCII glyphs are simplified by the built-in PDF writer.
-- ZIP creation uses uncompressed/store entries. The built-in ZIP extractor currently supports stored entries and returns the extracted files in a new ZIP.
-- GZIP requires browser Compression Streams support.
-- The Markdown renderer covers common basic syntax, not the full CommonMark specification.
-- XML ↔ JSON is a practical structural conversion, not a lossless round-trip for every XML schema.
-- JWT decoding displays the token header and payload only; it does **not** verify signatures or authenticate claims.
-- Time-zone conversions use the browser's timezone database. Ambiguous or skipped daylight-saving local times should be checked carefully.
+- `GET /api/health` — service and installed-engine status
+- `GET /api/formats` — format groups and available engines
+- `POST /api/convert` — multipart fields `file` and `target_format`
+
+See [server setup](server/README.md) for local Docker instructions and deployment configuration.
+
+## Important limitations
+
+- “All formats” and “every possible conversion pair” are not technically achievable as a universal guarantee. Proprietary, encrypted, damaged, uncommon, and codec-specific formats may need software or components not present in the server image.
+- Some formats are readable but not writable; some conversions are lossy; conversion results may not preserve all metadata, animation, colour profiles, formulas, or layout.
+- ZIP/archive creation and extraction are not a universal archive conversion system.
+- Executable/installer files are not accepted as conversion inputs by the API.
+- The backend has upload-size and time limits. Public deployment should add rate limiting, resource controls, and monitoring.
+- The server image includes several substantial open-source conversion tools. Build and test it on the intended hosting platform before relying on it for public traffic.
 
 ## Updating
 
-Edit `omni-convert/index.html` and commit the change to the repository's `main` branch. GitHub Pages will publish the updated static page after its normal deployment cycle.
+Commit front-end changes to `omni-convert/index.html`. Update the API independently in `omni-convert/server/`.
