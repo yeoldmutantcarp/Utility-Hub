@@ -37,7 +37,7 @@ FORMAT_GROUPS = {
 
 ALL_FORMATS = set().union(*FORMAT_GROUPS.values())
 TEXT_DATA_FORMATS = {"txt", "md", "markdown", "html", "htm", "json", "jsonl", "ndjson", "csv", "tsv", "xml", "yaml", "yml"}
-ARCHIVE_CREATE_TYPES = {"zip": "zip", "7z": "7z", "tar": "tar", "gz": "gzip", "tgz": "gzip", "bz2": "bzip2", "tbz2": "bzip2", "xz": "xz", "txz": "xz"}
+ARCHIVE_CREATE_TYPES = {"zip": "zip", "7z": "7z", "tar": "tar", "gz": "gzip", "bz2": "bzip2", "xz": "xz"}
 EXCLUDED_EXECUTABLES = {"exe", "dll", "com", "msi", "apk", "app", "dmg", "deb", "rpm", "sh", "bat", "cmd", "ps1"}
 
 app = FastAPI(title=APP_TITLE, version="1.0.0", docs_url="/api/docs", redoc_url=None)
@@ -126,9 +126,17 @@ def convert_data(source: Path, destination: Path, src_ext: str, dst_ext: str) ->
 
     raw = source.read_text(encoding="utf-8-sig", errors="replace")
 
-    if src_ext in {"json", "jsonl", "ndjson"} and dst_ext in {"yaml", "yml"}:
+    if src_ext == "json" and dst_ext in {"yaml", "yml"}:
         data = json.loads(raw)
         destination.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        return True
+
+    if src_ext in {"jsonl", "ndjson"} and dst_ext in {"json", "yaml", "yml"}:
+        data = [json.loads(line) for line in raw.splitlines() if line.strip()]
+        if dst_ext == "json":
+            destination.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        else:
+            destination.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
         return True
 
     if src_ext in {"yaml", "yml"} and dst_ext == "json":
