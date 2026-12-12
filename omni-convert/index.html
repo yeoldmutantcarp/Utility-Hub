@@ -9,7 +9,7 @@
 <header class="top"><a class="brand" href="./"><span class="logo">∞</span><span><b>OmniConvert</b><small>Universal file converter</small></span></a><nav class="toplinks"><span class="privacy">✓ Private processing</span><button id="settings">⚙ Engine</button><a href="tools.html">More tools ↗</a></nav></header>
 <main class="wrap">
 <section class="intro"><div class="eyebrow">One converter · a huge format catalogue</div><h1>Convert your files online</h1><p>Upload files, choose an output format, and convert them in one simple workspace.</p></section>
-<section class="panel upload"><div class="drop" id="drop"><div class="upicon">⇧</div><h2>Drop your files here</h2><p>Choose files from your device or drag them into this window.</p><label class="btn primary browse">Choose files<input type="file" id="files" multiple></label></div><div class="micro">Multiple files · Batch queue · No account required</div></section>
+<section class="panel upload"><div class="drop" id="drop"><div class="upicon">⇧</div><h2>Drop your files here</h2><p>Choose files from your device or drag them into this window.</p><label class="btn primary browse">Choose files<input type="file" id="files" multiple></label></div><div class="micro">353 file extensions · Multiple files · Batch queue · No account required</div></section>
 <section class="panel bar"><div><div class="label">CONVERT FILES TO</div><div class="outname" id="outname">PDF</div><div class="chips" id="quick"></div></div><button class="btn" id="choose">Choose format ▾</button></section>
 <section class="panel picker" id="picker"><div class="pickerhead"><h3>Choose output format</h3><button class="close" id="close">✕ Close</button></div><input class="search" id="search" placeholder="Search formats: PNG, MP4, DOCX, EPUB…"><div class="tabs" id="tabs"></div><div class="formats" id="formats"></div></section>
 <section class="panel queue"><div class="qhead"><h3>Files ready to convert</h3><span id="count">No files added</span></div><div class="progress"><i id="progress"></i></div><div id="queue"><div class="empty">Your files will appear here.</div></div><div class="actions"><small id="hint">Add files to begin.</small><div><button class="btn" id="add">＋ Add files</button><button class="btn primary" id="convert" disabled>Convert files →</button></div></div></section>
@@ -23,17 +23,17 @@
 "use strict";
 var $=function(s){return document.querySelector(s);};
 var groups={
-Images:"png jpg jpeg bmp gif webp avif heic heif tiff tif svg ico psd dds exr hdr raw dng nef cr2 cr3 arw orf rw2 raf pcx pgm ppm pbm jp2 apng",
-Audio:"mp3 wav flac aac m4a ogg opus wma aiff au caf amr ac3 dts ape wv mp2 mid midi voc",
-Video:"mp4 mov mkv webm avi wmv flv 3gp 3g2 mpeg mpg m2ts ts vob ogv rm asf divx mxf dv hevc av1 swf",
-Documents:"pdf txt rtf doc docx odt ott html htm xml ps eps tex md markdown djvu xps",
-Spreadsheets:"csv tsv xls xlsx xlsm ods ots numbers dbf dif",
-Presentations:"ppt pptx pptm pot potx pps ppsx odp otp key",
-Ebooks:"epub mobi azw azw3 prc pdb fb2 lrf lit cbz cbr",
-Archives:"zip 7z rar tar gz tgz bz2 xz zst cab iso arj lzh wim deb rpm dmg cpio jar",
-Fonts:"ttf otf woff woff2 eot dfont pfa pfb cff",
-"Vectors & CAD":"ai eps svg emf wmf cdr cgm dxf dwg stl obj fbx dae 3ds blend gltf glb ply step iges 3mf skp ifc",
-"Data & code":"json jsonl xml yaml yml toml ini sql db sqlite parquet avro geojson kml shp proto bin dat log css js ts tsx jsx py java c cpp cs go rs php rb swift ps1 sh wasm"
+Images:"png jpg jpeg bmp gif webp avif heic heif tiff tif svg ico psd dds exr hdr raw dng nef cr2 cr3 arw orf rw2 raf pcx pgm ppm pbm jp2 apng jpe jfif dib cur psb tga sgi ras pnm pcd xbm xpm xwd j2k jpf jpx jpm jng mng 3fr mef iiq kdc dcr erf mrw sr2 srf x3f pef crw k25",
+Audio:"mp3 wav flac aac m4a ogg opus wma aiff au caf amr ac3 dts ape wv mp2 mid midi voc aifc amb cdda gsm snd cvsd htk ircam nist paf pvf sd2 sln w64 wve",
+Video:"mp4 mov mkv webm avi wmv flv 3gp 3g2 mpeg mpg m2ts ts vob ogv rm asf divx mxf dv hevc av1 swf ogm wtv mod tod m1v mpeg2 m2v mts f4v mpe rmvb xvid yuv",
+Documents:"pdf txt rtf doc docx odt ott html htm xml ps eps tex md markdown djvu xps docm dot dotm dotx abw wpd wps xhtml mht mhtml org rst adoc asciidoc latex oxps",
+Spreadsheets:"csv tsv xls xlsx ods ots numbers dbf dif xlsm xlsb xlt xltx xltm prn sylk slk fods gnumeric",
+Presentations:"ppt pptx pptm pot potx pps ppsx odp otp key potm ppsm",
+Ebooks:"epub mobi azw azw3 prc pdb fb2 lrf lit cbz cbr rb snb tcr cb7 kfx",
+Archives:"zip 7z rar tar gz tgz bz2 xz zst cab iso arj lzh wim deb rpm dmg cpio jar tbz2 txz lzma lzo xpi zipx z taz",
+Fonts:"ttf otf woff woff2 eot dfont pfa pfb cff pt3 t11 t42 sfd ufo afm",
+"Vectors & CAD":"ai eps svg emf wmf cdr cgm dxf dwg stl obj fbx dae 3ds blend gltf glb ply step iges 3mf skp ifc ccx cdt dst exp pcs pes sk sk1 3dm sat sab ipt iam gcode nc sldprt sldasm x_t x_b 3dxml vrml wrl x3d",
+"Data & code":"json jsonl xml yaml yml toml ini sql db sqlite parquet avro geojson kml shp proto bin dat log css js ts tsx jsx py java c cpp cs go rs php rb swift ps1 sh wasm sqlitedb db3 duckdb ipynb r rdata rds sas7bdat sav dta mat h5 hdf5 fits fit gpx pbf osm"
 };
 var quick={Images:"png jpg webp avif gif",Audio:"mp3 wav flac aac",Video:"mp4 mov mkv webm",Documents:"pdf docx odt txt",Spreadsheets:"xlsx xls csv",Presentations:"pptx ppt odp",Ebooks:"epub mobi azw3",Archives:"zip 7z rar tar",Fonts:"ttf otf woff","Vectors & CAD":"svg eps ai dxf","Data & code":"json xml yaml csv"};
 var catalogue=[];
